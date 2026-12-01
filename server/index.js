@@ -33,14 +33,17 @@ function requireLogin(req, res, next) {
 }
 
 app.use(express.json());
+app.set("trust proxy", 1); // trust Render's HTTPS proxy, so Express knows the request was secure
 // sessions: remembers who is logged in, via a signed cookie
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "dev-only-secret",
     resave: false,
     saveUninitialized: false,
+    cookie: { secure: IS_PRODUCTION, sameSite: "lax" }, // secure = HTTPS-only cookie (live site only)
   }),
 );
+
 // ===== 3. ROUTES (all go here, ABOVE app.listen) =====
 // health route — kept from Session 1
 app.get("/api/health", (req, res) => {
